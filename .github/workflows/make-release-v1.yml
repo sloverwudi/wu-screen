@@ -1,0 +1,35 @@
+name: make-release-v1
+
+on:
+  push:
+    paths:
+      - '.github/workflows/make-release-v1.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build release assets
+        run: |
+          set -e
+          V=1.0.0
+          mkdir -p out
+          cp "dist/无线副屏.apk" "out/WuScreen-v$V-android.apk"
+          cp "dist/无线副屏主机-WuScreenHost.exe" "out/WuScreenHost-v$V-win64.exe"
+          cp "dist/安装虚拟副屏驱动.exe" "out/WuScreen-VDD-Installer-v$V.exe"
+          cp "dist/无线副屏_使用说明.md" "out/WuScreen-v$V-UserGuide.md"
+          (cd "dist/虚拟副屏驱动" && zip -r "../../out/WuScreen-VDD-24.12.24.zip" .)
+          ls -l out
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          gh release create v1.0.0 out/* \
+            --target main \
+            --title "v1.0.0 · 无线副屏 首个正式版" \
+            --notes-file .github/release-notes-v1.0.0.md
