@@ -1,0 +1,9 @@
+# 构建中间产物
+android/build/
+android/.gradle/
+android/.idea/
+android/local.properties
+android/app/build/
+android/tools/gesture-test-classes/
+*.user
+*.suo
