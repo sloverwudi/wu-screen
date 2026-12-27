@@ -1,0 +1,29 @@
+name: import-package
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch package
+        run: curl -fsSL --retry 3 -o /tmp/pkg.tar.gz "https://aka.doubaocdn.com/s/YlEtUli3o6"
+      - name: Extract and push
+        run: |
+          set -e
+          mkdir -p /tmp/x
+          python3 -c "import tarfile; tarfile.open('/tmp/pkg.tar.gz').extractall('/tmp/x')"
+          cp -a /tmp/x/. .
+          rm -f .github/workflows/import-package.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "导入无线副屏软件包（源码+成品） [skip ci]"
+          git push
