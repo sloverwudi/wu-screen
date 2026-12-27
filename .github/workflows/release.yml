@@ -1,0 +1,37 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build release assets
+        run: |
+          set -e
+          V="${GITHUB_REF_NAME#v}"
+          mkdir -p out
+          cp "dist/无线副屏.apk" "out/WuScreen-v$V-android.apk"
+          cp "dist/无线副屏主机-WuScreenHost.exe" "out/WuScreenHost-v$V-win64.exe"
+          cp "dist/安装虚拟副屏驱动.exe" "out/WuScreen-VDD-Installer-v$V.exe"
+          cp "dist/无线副屏_使用说明.md" "out/WuScreen-v$V-UserGuide.md"
+          (cd "dist/虚拟副屏驱动" && zip -r "../../out/WuScreen-VDD-24.12.24.zip" .)
+          ls -l out
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          NOTES=".github/release-notes-${GITHUB_REF_NAME}.md"
+          if [ ! -f "$NOTES" ]; then
+            printf '# 无线副屏 %s\n\n- WuScreen-%s-android.apk：安卓端\n- WuScreenHost-%s-win64.exe：电脑主机\n- WuScreen-VDD-Installer-%s.exe：虚拟副屏驱动安装器\n- WuScreen-VDD-24.12.24.zip：虚拟显示驱动包\n- WuScreen-%s-UserGuide.md：使用说明\n' "$GITHUB_REF_NAME" "${GITHUB_REF_NAME#v}" "${GITHUB_REF_NAME#v}" "${GITHUB_REF_NAME#v}" "${GITHUB_REF_NAME#v}" > /tmp/notes.md
+            NOTES=/tmp/notes.md
+          fi
+          gh release create "$GITHUB_REF_NAME" out/* --title "$GITHUB_REF_NAME" --notes-file "$NOTES"

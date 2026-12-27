@@ -7,6 +7,20 @@
 - 手机端：单个 APK（Android 5.0+，锁横屏全屏）
 - 扩展屏：一个安装器一次性装上开源虚拟显示驱动（Virtual Display Driver 24.12.24）
 
+## 下载
+
+**最新版：[Releases · v1.0.0](https://github.com/sloverwudi/wu-screen/releases/latest)**
+
+| 文件 | 用途 |
+|---|---|
+| `WuScreen-v1.0.0-android.apk` | 手机端，传到安卓手机安装 |
+| `WuScreenHost-v1.0.0-win64.exe` | 电脑主机，双击运行 |
+| `WuScreen-VDD-Installer-v1.0.0.exe` | 虚拟副屏驱动安装器（管理员运行一次） |
+| `WuScreen-VDD-24.12.24.zip` | 驱动包，解压为 `虚拟副屏驱动` 文件夹与安装器放同目录 |
+| `WuScreen-v1.0.0-UserGuide.md` | 使用说明 |
+
+也可以直接使用仓库内 `dist/` 目录里的同名中文文件。
+
 ## 效果
 
 | 电脑主机界面 | Windows 显示设置多出「2」号屏 | 手机上带鼠标指针 |
@@ -82,6 +96,11 @@ powershell -ExecutionPolicy Bypass -File windows-host\build.ps1
 powershell -ExecutionPolicy Bypass -File android\build-apk.ps1
 # 产物：android\app\build\outputs\apk\debug\app-debug.apk
 ```
+
+## 发版流程
+
+仓库带 tag 触发的发布工作流 `.github/workflows/release.yml`：推送一个 `v*` tag（如 `v1.0.1`）即自动把 `dist/` 打包成 Release 附件并发布；
+若 `.github/release-notes-<tag>.md` 存在则用作发布说明，否则生成默认说明。
 
 ## 第三方
 
